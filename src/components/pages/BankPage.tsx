@@ -18,7 +18,7 @@ export default function BankPage({ navigateTo }: { navigateTo: NavigateFn }) {
       page="bank"
       title={<>Kjøpe Bitcoin i banken: <span className="text-brand">Nordnet, DNB, Nordea og SpareBank 1</span></>}
       intro="Kan du kjøpe Bitcoin gjennom Nordnet, DNB, Nordea eller SpareBank 1? Kort svar: Ikke ekte Bitcoin. Noen banker og meglere tilbyr børshandlede produkter (ETP) som følger kursen, mens ekte Bitcoin kjøpes på en kryptobørs."
-      related={['norway', 'overview', 'wallet', 'tax']}
+      related={['norway', 'revolut', 'wallet', 'tax']}
       navigateTo={navigateTo}
     >
       <section>

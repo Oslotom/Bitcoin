@@ -171,6 +171,7 @@ export default function HomePage({ results, isLoading, error, onRetry, snapshot,
           <a href={PAGE_PATHS.bank}>Bitcoin i Nordnet, DNB og Nordea →</a>
           <a href={PAGE_PATHS.sell}>Selge Bitcoin →</a>
           <a href={PAGE_PATHS.wallet}>Bitcoin-lommebok →</a>
+          <a href={PAGE_PATHS.revolut}>Kjøpe Bitcoin med Revolut →</a>
         </nav>
       </section>
 

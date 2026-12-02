@@ -13,7 +13,8 @@ export type Page =
   | 'research'
   | 'bank'
   | 'sell'
-  | 'wallet';
+  | 'wallet'
+  | 'revolut';
 
 export const PAGE_PATHS: Partial<Record<Page, string>> = {
   home: '/',
@@ -31,6 +32,7 @@ export const PAGE_PATHS: Partial<Record<Page, string>> = {
   bank: '/kjope-bitcoin-i-banken',
   sell: '/selge-bitcoin',
   wallet: '/bitcoin-lommebok',
+  revolut: '/kjope-bitcoin-revolut',
 };
 
 export const PAGE_TITLES: Partial<Record<Page, string>> = {
@@ -49,6 +51,7 @@ export const PAGE_TITLES: Partial<Record<Page, string>> = {
   bank: 'Kjøpe Bitcoin i banken: Nordnet, DNB og Nordea | KjøpeBitcoin.no',
   sell: 'Selge Bitcoin i Norge – gebyr, skatt og uttak til bank | KjøpeBitcoin.no',
   wallet: 'Bitcoin-lommebok: slik oppbevarer du Bitcoin trygt | KjøpeBitcoin.no',
+  revolut: 'Kjøpe Bitcoin med Revolut – gebyrer i Norge | KjøpeBitcoin.no',
 };
 
 export const PAGE_DESCRIPTIONS: Partial<Record<Page, string>> = {
@@ -67,10 +70,11 @@ export const PAGE_DESCRIPTIONS: Partial<Record<Page, string>> = {
   bank: 'Kan du kjøpe Bitcoin i Nordnet, DNB, Nordea eller SpareBank 1? Forskjellen på ekte Bitcoin og ETP, kostnader, skatt og hvordan du kjøper via banken.',
   sell: 'Slik selger du Bitcoin for kroner: steg for steg, gebyrer, skatt på gevinst og hvilken dokumentasjon banken kan be om når pengene kommer inn.',
   wallet: 'Børs, app eller maskinvarelommebok? Slik velger du Bitcoin-lommebok, tar vare på gjenopprettingsordene og flytter Bitcoin trygt fra børsen.',
+  revolut: 'Hva koster det å kjøpe Bitcoin med Revolut i Norge? Gebyr per abonnement, spread, vekslingsgrense og uttak – sammenlignet med norske kryptobørser.',
 };
 
 // Sider som er redaksjonelle artikler (får Article-schema ved forhåndsrendring)
-export const ARTICLE_PAGES: Page[] = ['overview', 'price', 'firiNbx', 'vipps', 'tax', 'firiBare', 'nbxBare', 'research', 'bank', 'sell', 'wallet'];
+export const ARTICLE_PAGES: Page[] = ['overview', 'price', 'firiNbx', 'vipps', 'tax', 'firiBare', 'nbxBare', 'research', 'bank', 'sell', 'wallet', 'revolut'];
 
 // Første publiseringsdato. dateModified hentes fra git-historikken.
 export const ARTICLE_PUBLISHED: Partial<Record<Page, string>> = {
@@ -85,6 +89,7 @@ export const ARTICLE_PUBLISHED: Partial<Record<Page, string>> = {
   bank: '2026-12-02',
   sell: '2026-12-02',
   wallet: '2026-12-02',
+  revolut: '2026-12-02',
 };
 
 // Nedlagte sider -> sidene som overtok innholdet. Ved bygg blir de til

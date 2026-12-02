@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { PAGE_PATHS, PAGE_TITLES, type Page } from '../../routes';
+import { EXTERNAL_LINKS } from '../../data/externalLinks';
 
 declare const __PAGE_DATES__: Record<string, string>;
 
@@ -46,6 +47,20 @@ export default function ArticleLayout({ page, title, intro, related, navigateTo,
       <div className="article-content">
         {children}
       </div>
+
+      {EXTERNAL_LINKS[page]?.length ? (
+        <section aria-labelledby="kilder-title" className="mt-16 border-t border-slate-100 pt-8">
+          <h2 id="kilder-title" className="section-title mb-4">Kilder og videre lesning</h2>
+          <ul className="space-y-2 text-sm">
+            {EXTERNAL_LINKS[page]!.map((link) => (
+              <li key={link.url}>
+                <a href={link.url} target="_blank" rel="noopener noreferrer" className="font-semibold text-brand hover:underline">{link.label}</a>
+                <span className="text-slate-500"> – {link.publisher}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
 
       <nav aria-label="Relaterte sider" className="mt-16 border-t border-slate-100 pt-8">
         <h2 className="section-title mb-4">Les også</h2>

@@ -19,6 +19,7 @@ const PAGE_SOURCES = {
   bank: ['src/components/pages/BankPage.tsx'],
   sell: ['src/components/pages/SellPage.tsx'],
   wallet: ['src/components/pages/WalletPage.tsx'],
+  revolut: ['src/components/pages/RevolutPage.tsx'],
 };
 
 const git = (args) => {
@@ -33,7 +34,7 @@ export function getPageDates() {
   const today = new Date().toISOString().slice(0, 10);
   return Object.fromEntries(
     Object.entries(PAGE_SOURCES).map(([page, sources]) => {
-      const files = [...sources, 'src/routes.ts', 'src/data/exchangeFees.ts', ...(page === 'home' ? [] : ['src/components/pages/ArticleLayout.tsx'])];
+      const files = [...sources, 'src/routes.ts', 'src/data/exchangeFees.ts', 'src/data/externalLinks.ts', ...(page === 'home' ? [] : ['src/components/pages/ArticleLayout.tsx'])];
       // Ucommittede endringer (lokal utvikling) eller manglende historikk -> dagens dato
       const dirty = git(['status', '--porcelain', '--', ...files]);
       // Commit dates include the author's timezone; convert to UTC like the build

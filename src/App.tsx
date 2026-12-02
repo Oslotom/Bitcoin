@@ -17,6 +17,7 @@ const CalculatorPage = lazy(() => import('./components/pages/CalculatorPage'));
 const BankPage = lazy(() => import('./components/pages/BankPage'));
 const SellPage = lazy(() => import('./components/pages/SellPage'));
 const WalletPage = lazy(() => import('./components/pages/WalletPage'));
+const RevolutPage = lazy(() => import('./components/pages/RevolutPage'));
 import { PAGE_PATHS, PAGE_TITLES, pageFromPath, type Page } from './routes';
 
 // initialPage settes ved forhåndsrendring på byggetidspunktet (der window ikke finnes)
@@ -218,6 +219,7 @@ export default function App({ initialPage, prerenderContent }: { initialPage?: P
                   { id: 'bank', label: 'Bitcoin i banken' },
                   { id: 'sell', label: 'Selge Bitcoin' },
                   { id: 'wallet', label: 'Bitcoin-lommebok' },
+                  { id: 'revolut', label: 'Bitcoin med Revolut' },
                   { id: 'overview', label: 'Guide & Kunnskap' },
                   { id: 'tax', label: 'Skatt på Bitcoin' },
                   { id: 'about', label: 'Om oss og kontakt' }
@@ -270,6 +272,7 @@ export default function App({ initialPage, prerenderContent }: { initialPage?: P
           {currentPage === 'bank' && <BankPage navigateTo={navigateTo} />}
           {currentPage === 'sell' && <SellPage navigateTo={navigateTo} />}
           {currentPage === 'wallet' && <WalletPage navigateTo={navigateTo} />}
+          {currentPage === 'revolut' && <RevolutPage navigateTo={navigateTo} />}
           {currentPage === 'calculator' && <CalculatorPage results={results} snapshot={snapshot} amount={amount} onAmountChange={setAmount} navigateTo={navigateTo} />}
           </Suspense>}
         </main>

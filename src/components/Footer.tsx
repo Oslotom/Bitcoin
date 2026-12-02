@@ -36,6 +36,7 @@ export default function Footer({ setCurrentPage, currentPage }: FooterProps) {
               { id: 'bank', label: 'Bitcoin i banken' },
               { id: 'sell', label: 'Selge Bitcoin' },
               { id: 'wallet', label: 'Bitcoin-lommebok' },
+              { id: 'revolut', label: 'Bitcoin med Revolut' },
               { id: 'overview', label: 'Guide' },
               { id: 'tax', label: 'Skatt' },
               { id: 'about', label: 'Om oss og kontakt' }

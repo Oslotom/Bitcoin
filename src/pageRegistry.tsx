@@ -12,6 +12,7 @@ import PriceResearchPage from './components/pages/PriceResearchPage';
 import BankPage from './components/pages/BankPage';
 import SellPage from './components/pages/SellPage';
 import WalletPage from './components/pages/WalletPage';
+import RevolutPage from './components/pages/RevolutPage';
 import { INITIAL_SNAPSHOT, compareSnapshot } from './services/market';
 import type { Page } from './routes';
 
@@ -33,6 +34,7 @@ export function renderPage(page: Page) {
     case 'bank': return <BankPage navigateTo={navigateTo} />;
     case 'sell': return <SellPage navigateTo={navigateTo} />;
     case 'wallet': return <WalletPage navigateTo={navigateTo} />;
+    case 'revolut': return <RevolutPage navigateTo={navigateTo} />;
     default: return null;
   }
 }
