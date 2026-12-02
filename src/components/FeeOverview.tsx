@@ -1,6 +1,8 @@
 import { FEES } from '../services/api';
 import { Exchange } from '../types';
 import { FEE_EVIDENCE } from '../data/exchangeFees';
+import { compareSnapshot, INITIAL_SNAPSHOT } from '../services/market';
+import { isVerified, referencePrice, totalCostNok } from '../utils/costs';
 
 declare const __PAGE_DATES__: Record<string, string>;
 
@@ -20,17 +22,36 @@ export const feeRows = () =>
       spread: FEES[exchange].spread,
       total: FEES[exchange].trade + FEES[exchange].spread,
       norwegian: NORWEGIAN_EXCHANGES.has(exchange),
+      verified: FEE_EVIDENCE[exchange].tradeVerified,
+      // Spread ligger i kjøpskursen (ask) og er ikke en del av modellsatsen
+      spreadInPrice: FEE_EVIDENCE[exchange].spreadKind === 'unknown' && FEES[exchange].spread === 0,
     }))
-    .sort((a, b) => a.total - b.total);
+    // Kontrollerte satser først; ubekreftede modeller rangeres ikke mot dem
+    .sort((a, b) => Number(b.verified) - Number(a.verified) || a.total - b.total);
+
+// Målt totalkostnad (inkl. spread i kjøpskursen) fra siste lagrede prisgrunnlag
+export const measuredCosts = (amount = 10000) => {
+  const results = compareSnapshot(INITIAL_SNAPSHOT, amount, Date.parse(INITIAL_SNAPSHOT.generatedAt));
+  const reference = referencePrice(results);
+  return results
+    .filter(isVerified)
+    .map((r) => ({ exchange: r.exchange, cost: totalCostNok(r, reference), norwegian: NORWEGIAN_EXCHANGES.has(r.exchange) }))
+    .sort((a, b) => a.cost - b.cost);
+};
 
 // Kort, datadrevet svar på «hvor er det billigst å kjøpe Bitcoin?» (forsiden og FAQPage-schema)
 export const cheapestSummary = () => {
-  const rows = feeRows();
+  const rows = measuredCosts();
+  const date = formatDate(INITIAL_SNAPSHOT.generatedAt);
+  const generic = 'Det varierer med kurs, beløp og betalingsmåte. Sammenlign totalkostnaden – handelsgebyr pluss spread i kjøpskursen – rett før du kjøper.';
+  if (rows.length < 2) return generic;
   const cheapest = rows[0];
-  const cheapestNorwegian = rows.find((row) => row.norwegian)!;
-  const priciest = rows[rows.length - 1];
-  const fee = (row: (typeof rows)[number]) => Math.round(10000 * row.total);
-  return `Med handelsgebyrene og estimert spread i vår sammenligning har ${cheapest.exchange} lavest beregnet kostnad (${formatPercent(cheapest.total)}), og ${cheapestNorwegian.exchange} lavest blant de norske børsene (${formatPercent(cheapestNorwegian.total)}). På et kjøp av 10 000 kr tilsvarer det anslagsvis ${fee(cheapest)} kr hos ${cheapest.exchange}, ${fee(cheapestNorwegian)} kr hos ${cheapestNorwegian.exchange} og ${fee(priciest)} kr hos ${priciest.exchange}. Valutaveksling, innskudd og uttak kommer i tillegg. Hvilken børs som er billigst for deg avhenger også av betalingsmåte og gjeldende vilkår.`;
+  const norwegian = rows.filter((row) => row.norwegian);
+  const kr = (value: number) => `${Math.round(value).toLocaleString('nb-NO')} kr`;
+  const norwegianText = norwegian.length
+    ? ` Blant de norske børsene var ${norwegian[0].exchange} lavest (${kr(norwegian[0].cost)})${norwegian.length > 1 ? `, og ${norwegian[norwegian.length - 1].exchange} høyest (${kr(norwegian[norwegian.length - 1].cost)})` : ''}.`
+    : '';
+  return `I vår måling ${date} hadde ${cheapest.exchange} lavest totalkostnad på et kjøp av 10 000 kr (${kr(cheapest.cost)}, inkludert handelsgebyr og spread mot referansekurs).${norwegianText} Kostnaden endrer seg med markedet, og valutaveksling, innskudd og uttak kommer i tillegg. Bare børser med kontrollert gebyrkilde er med.`;
 };
 
 // Statisk gebyroversikt: synlig uten at live-prisene må lastes, slik at både Google
@@ -46,6 +67,8 @@ export default function FeeOverview() {
         <p className="text-slate-600 leading-relaxed">
           Tabellen viser modellens handelsgebyr og estimerte spread, sortert etter samlet sats.
           Kolonnen til høyre viser beregnet kostnad på et kjøp av {example.toLocaleString('nb-NO')} kr, ikke et bekreftet tilbud fra børsen.
+          Der spread ligger i kjøpskursen, er den ikke med i satsen her – se totalkostnaden i sammenligningen på forsiden.
+          Ubekreftede modellsatser står nederst.
         </p>
         <p className="text-sm text-slate-500">
           Innhold sist endret: <time dateTime={__PAGE_DATES__.about}>{formatDate(__PAGE_DATES__.about)}</time>. Kontrollert dato for hver gebyrkilde står nedenfor.
@@ -73,7 +96,7 @@ export default function FeeOverview() {
                   {!FEE_EVIDENCE[row.exchange].tradeVerified && <span className="block text-xs font-normal text-amber-800">Ubekreftet modellsats</span>}
                 </th>
                 <td className="px-4 py-3 text-slate-600">{formatPercent(row.trade)}</td>
-                <td className="px-4 py-3 text-slate-600">{formatPercent(row.spread)}</td>
+                <td className="px-4 py-3 text-slate-600">{row.spreadInPrice ? 'I kjøpskursen' : formatPercent(row.spread)}</td>
                 <td className="px-4 py-3 font-semibold text-slate-900">{formatPercent(row.total)}</td>
                 <td className="px-4 py-3 text-right text-slate-600">
                   {Math.round(example * row.total).toLocaleString('nb-NO')} kr

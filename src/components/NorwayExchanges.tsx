@@ -1,5 +1,5 @@
 import { Exchange } from '../types';
-import { feeRows } from './FeeOverview';
+import { feeRows, measuredCosts } from './FeeOverview';
 import ArticleLayout, { InternalLink, type NavigateFn } from './pages/ArticleLayout';
 
 interface NorwayExchange {
@@ -41,6 +41,7 @@ export const norwayExchanges: NorwayExchange[] = [
 
 export default function NorwayExchanges({ navigateTo }: { navigateTo: NavigateFn }) {
   const fees = feeRows();
+  const measured = measuredCosts();
   return (
     <ArticleLayout
       page="norway"
@@ -62,15 +63,16 @@ export default function NorwayExchanges({ navigateTo }: { navigateTo: NavigateFn
             </tr></thead>
             <tbody>{norwayExchanges.map((exchange) => {
               const row = fees.find((fee) => fee.exchange === exchange.id)!;
+              const cost = measured.find((m) => m.exchange === exchange.id)?.cost ?? 10000 * row.total;
               return <tr key={exchange.id} className="border-t border-slate-100">
                 <th scope="row" className="p-4"><a href={exchange.url} className="text-brand hover:underline">{exchange.name}</a></th>
                 <td className="p-4">{exchange.features.join(', ')}</td>
-                <td className="p-4">{Math.round(10000 * row.total)} kr</td>
+                <td className="p-4">{Math.round(cost)} kr</td>
               </tr>;
             })}</tbody>
           </table>
         </div>
-        <p className="mt-3 text-sm text-slate-500">Kostnaden bygger på handelsgebyr og estimert spread i vår sammenligningsmodell. Innskudd, uttak og eventuell valutaveksling kommer i tillegg. Vilkår varierer med produkt og betalingsmåte; kontroller tilbudet hos børsen.</p>
+        <p className="mt-3 text-sm text-slate-500">Kostnaden er handelsgebyr pluss spread målt mot referansekurs i siste lagrede prisgrunnlag. Innskudd, uttak og eventuell valutaveksling kommer i tillegg. Vilkår varierer med produkt og betalingsmåte; kontroller tilbudet hos børsen.</p>
       </section>
       {norwayExchanges.map((exchange) => (
         <section key={exchange.id}>

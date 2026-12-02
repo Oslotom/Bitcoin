@@ -43,7 +43,7 @@ export const PAGE_TITLES: Partial<Record<Page, string>> = {
 };
 
 export const PAGE_DESCRIPTIONS: Partial<Record<Page, string>> = {
-  home: 'Skal du kjøpe Bitcoin? Sammenlign børser, gebyrer og estimert spread hos Firi, NBX, Bare Bitcoin og flere. Se hva du får for pengene og hvordan du kommer i gang.',
+  home: 'Sammenlign hva det koster å kjøpe Bitcoin hos Firi, NBX, Bare Bitcoin og flere. Gebyr, spread og hvor mye BTC du får – med daterte priser.',
   price: 'Se daterte Bitcoin-priser i norske kroner, kurshistorikk og BTC/NOK-omregning. Sammenlign beregnet kjøpspris hos norske og internasjonale børser.',
   norway: 'Firi, NBX eller Bare Bitcoin? Sammenlign norske Bitcoin-børser, beregnede kostnader og tjenester. Les hva du bør sjekke om tillatelse, betaling og uttak.',
   firiNbx: 'Firi eller NBX? Se kontrollerte handelsgebyrer, forskjeller i tjenester og en datert beregning for Bitcoin-kjøp med samme beløp.',

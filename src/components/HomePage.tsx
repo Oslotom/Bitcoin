@@ -8,7 +8,8 @@ import HeroTableIllustration from './HeroTableIllustration';
 import ResultsTable from './ResultsTable';
 import ExchangePriceChart from './ExchangePriceChart';
 import FAQSection from './FAQSection';
-import { feeRows } from './FeeOverview';
+import { feeRows, measuredCosts } from './FeeOverview';
+import { isVerified, referencePrice, totalCostNok } from '../utils/costs';
 import AmountControl from './AmountControl';
 import MarketStatus from './MarketStatus';
 
@@ -38,9 +39,15 @@ export default function HomePage({ results, isLoading, error, onRetry, snapshot,
   const illustrationY = useTransform(heroProgress, [0, 1], [0, reducedMotion ? 0 : 55]);
   const illustrationRotate = useTransform(heroProgress, [0, 1], [0, reducedMotion ? 0 : 3]);
   const rows = feeRows();
-  const norwegianRows = rows.filter((row) => row.norwegian);
-  const exampleLow = Math.round(norwegianRows[0].total * 10000);
-  const exampleHigh = Math.round(norwegianRows[norwegianRows.length - 1].total * 10000);
+  // Samme tall som i tabellen: totalkostnad mot referansekurs for 10 000 kr (live hvis mulig)
+  const NORWEGIAN = ['Firi', 'NBX', 'Bare Bitcoin'];
+  const scale = 10000 / (results[0]?.totalCost ?? 10000);
+  const reference = referencePrice(results);
+  const live = results.filter((r) => isVerified(r) && NORWEGIAN.includes(r.exchange)).map((r) => ({ exchange: r.exchange, cost: totalCostNok(r, reference) * scale })).sort((a, b) => a.cost - b.cost);
+  const norwegianRows = live.length ? live : measuredCosts().filter((row) => row.norwegian);
+  const maxCost = Math.max(1, ...norwegianRows.map((row) => row.cost));
+  const exampleLow = Math.round(norwegianRows[0]?.cost ?? 0);
+  const exampleHigh = Math.round(norwegianRows[norwegianRows.length - 1]?.cost ?? 0);
 
   useEffect(() => {
     if (!('IntersectionObserver' in window)) return;
@@ -69,7 +76,7 @@ export default function HomePage({ results, isLoading, error, onRetry, snapshot,
         <div aria-hidden="true" className="hero-glow" />
         <div className="site-container relative grid items-center gap-12 py-14 sm:py-20 lg:grid-cols-[1.1fr_1fr] lg:gap-14 lg:py-24">
           <div className="hero-copy">
-            <h1 id="home-title" className="hero-heading">Kjøpe Bitcoin.<br /><span className="hero-title-accent">Med mer oversikt.</span></h1>
+            <h1 id="home-title" className="hero-heading">Kjøpe Bitcoin i Norge.<br /><span className="hero-title-accent">Sammenlign kostnadene.</span></h1>
             <p className="mt-6 max-w-md text-base leading-relaxed text-slate-600 sm:text-lg">Skal du kjøpe Bitcoin? Sammenlign daterte priser og beregnede kostnader hos {rows.length} børser. Se hva du kan få for beløpet ditt.</p>
             <div className="mt-7 flex flex-wrap gap-x-5 gap-y-2 text-xs text-slate-600">
               <span className="inline-flex items-center gap-1.5"><Check size={14} className="text-brand" aria-hidden="true" /> Priser i norske kroner</span>
@@ -126,16 +133,16 @@ export default function HomePage({ results, isLoading, error, onRetry, snapshot,
           <div className="cost-example">
             <p className="text-xs font-medium text-slate-400">Eksempel · kjøp for 10 000 kr</p>
             <p className="mt-3 text-4xl font-semibold tracking-tight text-white sm:text-5xl">{exampleLow}–{exampleHigh}<span className="ml-2 text-xl text-slate-400">kr</span></p>
-            <p className="mt-2 text-sm text-slate-300">Beregnet gebyr + spread hos norske børser</p>
+            <p className="mt-2 text-sm text-slate-300">Totalkostnad (gebyr + spread) hos norske børser</p>
             <div className="my-6 space-y-4">
               {norwegianRows.map((row) => (
                 <div key={row.exchange}>
-                  <div className="mb-2 flex justify-between text-xs text-slate-300"><span>{row.exchange}</span><span className="font-semibold text-white">{Math.round(row.total * 10000)} kr</span></div>
-                  <div className="cost-track" aria-hidden="true"><div style={{ width: `${row.total / norwegianRows[norwegianRows.length - 1].total * 100}%` }} /></div>
+                  <div className="mb-2 flex justify-between text-xs text-slate-300"><span>{row.exchange}</span><span className="font-semibold text-white">{Math.round(row.cost)} kr</span></div>
+                  <div className="cost-track" aria-hidden="true"><div style={{ width: `${row.cost / maxCost * 100}%` }} /></div>
                 </div>
               ))}
             </div>
-            <p className="border-t border-white/10 pt-4 text-xs leading-relaxed text-slate-400">Basert på gebyrmodellen vår, ikke et kjøpstilbud. Innskudd, uttak og eventuell valutaveksling er ikke med.</p>
+            <p className="border-t border-white/10 pt-4 text-xs leading-relaxed text-slate-400">Samme beregning som i tabellen over, ikke et kjøpstilbud. Innskudd, uttak og eventuell valutaveksling er ikke med.</p>
           </div>
         </div>
       </section>
