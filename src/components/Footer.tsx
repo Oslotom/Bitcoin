@@ -33,6 +33,9 @@ export default function Footer({ setCurrentPage, currentPage }: FooterProps) {
               { id: 'nbxBare', label: 'NBX vs Bare Bitcoin' },
               { id: 'research', label: 'Prisundersøkelse' },
               { id: 'vipps', label: 'Kjøp med Vipps' },
+              { id: 'bank', label: 'Bitcoin i banken' },
+              { id: 'sell', label: 'Selge Bitcoin' },
+              { id: 'wallet', label: 'Bitcoin-lommebok' },
               { id: 'overview', label: 'Guide' },
               { id: 'tax', label: 'Skatt' },
               { id: 'about', label: 'Om oss og kontakt' }

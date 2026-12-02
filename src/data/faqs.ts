@@ -24,6 +24,10 @@ export const FAQS: FAQItem[] = [
     answer: 'Ja, blant annet hos Firi. Sjekk betalingsgebyret og om betalingen gjelder innskudd eller direkte kjøp. Vipps og kort kan koste mer enn bankoverføring.',
   },
   {
+    question: 'Kan jeg kjøpe Bitcoin i Nordnet, DNB eller Nordea?',
+    answer: 'Ikke ekte Bitcoin. Nordnet og enkelte banker tilbyr børshandlede produkter (ETP) som følger kursen, men du kan ikke ta dem ut til egen lommebok. Vil du eie Bitcoin direkte, overfører du kroner fra banken til en kryptobørs og kjøper der.',
+  },
+  {
     question: 'Hvordan fungerer skatt på Bitcoin i Norge?',
     answer: 'Gevinst ved salg, bytte eller betaling skattlegges normalt med 22 prosent; tap kan gi fradrag. Beholdningen ved årsskiftet føres som formue. Du må selv kontrollere og levere opplysningene i skattemeldingen.',
   },

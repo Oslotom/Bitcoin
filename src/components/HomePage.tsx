@@ -168,6 +168,9 @@ export default function HomePage({ results, isLoading, error, onRetry, snapshot,
           <a href={PAGE_PATHS.firiBare}>Firi vs Bare Bitcoin →</a>
           <a href={PAGE_PATHS.nbxBare}>NBX vs Bare Bitcoin →</a>
           <a href={PAGE_PATHS.research}>Dokumentert prissammenligning →</a>
+          <a href={PAGE_PATHS.bank}>Bitcoin i Nordnet, DNB og Nordea →</a>
+          <a href={PAGE_PATHS.sell}>Selge Bitcoin →</a>
+          <a href={PAGE_PATHS.wallet}>Bitcoin-lommebok →</a>
         </nav>
       </section>
 

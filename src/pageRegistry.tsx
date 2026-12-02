@@ -9,6 +9,9 @@ import AboutPage from './components/pages/AboutPage';
 import CalculatorPage from './components/pages/CalculatorPage';
 import ExchangeComparisonPage from './components/pages/ExchangeComparisonPage';
 import PriceResearchPage from './components/pages/PriceResearchPage';
+import BankPage from './components/pages/BankPage';
+import SellPage from './components/pages/SellPage';
+import WalletPage from './components/pages/WalletPage';
 import { INITIAL_SNAPSHOT, compareSnapshot } from './services/market';
 import type { Page } from './routes';
 
@@ -27,6 +30,9 @@ export function renderPage(page: Page) {
     case 'calculator': return <CalculatorPage {...common} />;
     case 'firiBare': case 'nbxBare': return <ExchangeComparisonPage {...common} variant={page} />;
     case 'research': return <PriceResearchPage {...common} asOf={INITIAL_SNAPSHOT.generatedAt} />;
+    case 'bank': return <BankPage navigateTo={navigateTo} />;
+    case 'sell': return <SellPage navigateTo={navigateTo} />;
+    case 'wallet': return <WalletPage navigateTo={navigateTo} />;
     default: return null;
   }
 }

@@ -14,6 +14,9 @@ import { motion, AnimatePresence } from 'motion/react';
 const ExchangeComparisonPage = lazy(() => import('./components/pages/ExchangeComparisonPage'));
 const PriceResearchPage = lazy(() => import('./components/pages/PriceResearchPage'));
 const CalculatorPage = lazy(() => import('./components/pages/CalculatorPage'));
+const BankPage = lazy(() => import('./components/pages/BankPage'));
+const SellPage = lazy(() => import('./components/pages/SellPage'));
+const WalletPage = lazy(() => import('./components/pages/WalletPage'));
 import { PAGE_PATHS, PAGE_TITLES, pageFromPath, type Page } from './routes';
 
 // initialPage settes ved forhåndsrendring på byggetidspunktet (der window ikke finnes)
@@ -212,6 +215,9 @@ export default function App({ initialPage, prerenderContent }: { initialPage?: P
                   { id: 'nbxBare', label: 'NBX vs Bare Bitcoin' },
                   { id: 'research', label: 'Dokumentert prissammenligning' },
                   { id: 'vipps', label: 'Kjøp med Vipps' },
+                  { id: 'bank', label: 'Bitcoin i banken' },
+                  { id: 'sell', label: 'Selge Bitcoin' },
+                  { id: 'wallet', label: 'Bitcoin-lommebok' },
                   { id: 'overview', label: 'Guide & Kunnskap' },
                   { id: 'tax', label: 'Skatt på Bitcoin' },
                   { id: 'about', label: 'Om oss og kontakt' }
@@ -261,6 +267,9 @@ export default function App({ initialPage, prerenderContent }: { initialPage?: P
           {currentPage === 'firiBare' && <ExchangeComparisonPage variant="firiBare" results={results} navigateTo={navigateTo} />}
           {currentPage === 'nbxBare' && <ExchangeComparisonPage variant="nbxBare" results={results} navigateTo={navigateTo} />}
           {currentPage === 'research' && <PriceResearchPage results={results} asOf={snapshot.generatedAt} navigateTo={navigateTo} />}
+          {currentPage === 'bank' && <BankPage navigateTo={navigateTo} />}
+          {currentPage === 'sell' && <SellPage navigateTo={navigateTo} />}
+          {currentPage === 'wallet' && <WalletPage navigateTo={navigateTo} />}
           {currentPage === 'calculator' && <CalculatorPage results={results} snapshot={snapshot} amount={amount} onAmountChange={setAmount} navigateTo={navigateTo} />}
           </Suspense>}
         </main>

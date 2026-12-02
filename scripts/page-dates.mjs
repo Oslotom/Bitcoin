@@ -16,6 +16,9 @@ const PAGE_SOURCES = {
   firiBare: ['src/components/pages/ExchangeComparisonPage.tsx'],
   nbxBare: ['src/components/pages/ExchangeComparisonPage.tsx'],
   research: ['src/components/pages/PriceResearchPage.tsx'],
+  bank: ['src/components/pages/BankPage.tsx'],
+  sell: ['src/components/pages/SellPage.tsx'],
+  wallet: ['src/components/pages/WalletPage.tsx'],
 };
 
 const git = (args) => {
