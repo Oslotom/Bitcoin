@@ -93,6 +93,11 @@ button,input{font:inherit;color:inherit}
 #hearts{position:absolute;right:14px;bottom:calc(env(safe-area-inset-bottom) + 250px);width:56px;height:1px;pointer-events:none}
 .h{position:absolute;bottom:0;left:13px;width:30px;height:30px;animation:up 2.6s ease-out forwards}
 @keyframes up{0%{transform:translate(0,0) scale(.3);opacity:0}12%{transform:translate(0,-24px) scale(1);opacity:1}100%{transform:translate(var(--x),-300px) scale(.9);opacity:0}}
+ #recdot{width:20px;height:20px;border-radius:50%;background:#ff2d55;border:3px solid #fff}
+#recb.on #recdot{border-radius:4px;width:16px;height:16px;border:0}
+#saved{position:absolute;left:16px;right:16px;top:50%;transform:translateY(-50%);display:none;gap:10px;background:#000d;border-radius:18px;padding:20px;max-width:420px;margin:auto;text-align:center}
+#saved.on{display:grid}
+#saved b{font-size:18px}
 #bar{position:absolute;left:0;right:0;bottom:0;display:flex;gap:8px;padding:8px 12px calc(env(safe-area-inset-bottom) + 10px)}
 #say{flex:1;height:44px;border-radius:999px;border:0;background:#ffffff2b;padding:0 16px;font-size:16px}
 #say::placeholder{color:#ffffffb8}
@@ -113,10 +118,12 @@ button,input{font:inherit;color:inherit}
  <div id="feed" aria-live="off"></div>
  <div id="hearts"></div>
  <div id="side">
+  <div><button class="ic" id="recb" aria-label="Ta opp"><span id="recdot"></span></button><small id="rect">Opptak</small></div>
   <div><button class="ic" id="like" aria-label="Lik"><svg width="26" height="26" viewBox="0 0 24 24"><path fill="#ff2d55" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></button><small id="likes">0</small></div>
   <div><button class="ic" id="gbtn" aria-label="Gave"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"><rect x="3" y="9" width="18" height="12" rx="2"/><path d="M3 13h18M12 9v12M12 9c-1.5-4-6-4-6-1.5S10 9 12 9zm0 0c1.5-4 6-4 6-1.5S14 9 12 9z"/></svg></button><small>Gave</small></div>
   <div><button class="ic" id="share" aria-label="Del"><svg width="24" height="24" viewBox="0 0 24 24"><path fill="#fff" d="M14 4l8 7.5-8 7.5v-4.5c-5.5 0-9 1.8-12 6 1-6 4-11 12-12V4z"/></svg></button><small id="shares">4,1k</small></div>
  </div>
+ <div id="saved"><b>Opptaket er klart</b><button class="btn" id="dl">Last ned video</button><button class="btn alt" id="sh">Del / lagre i galleri</button><button class="btn txt" id="cl">Lukk</button></div>
  <form id="bar"><input id="say" placeholder="Si noe …" autocomplete="off" enterkeyhint="send" maxlength="120"></form>
 </section>
 
@@ -219,7 +226,85 @@ $('#cam').addEventListener('click',cam);
 $('#rec').addEventListener('change',file);
 $('#lib').addEventListener('change',file);
 $('#demo').addEventListener('click',()=>{fsOn();show('');sg.classList.add('demo');go()});
-$('#end').addEventListener('click',()=>{fsOff();stop()});
+$('#end').addEventListener('click',()=>{stopRec();fsOff();stop()});
+// ---- opptak med lyd: tegner video + overlegg på canvas ----
+const cv=document.createElement('canvas'),cx=cv.getContext('2d');
+let rec=null,chunks=[],raf=0,mic=null,blob=null,recT0=0,recIv=0;
+function rr(x,y,w,h,r){cx.beginPath();cx.roundRect?cx.roundRect(x,y,w,h,r):cx.rect(x,y,w,h)}
+function cover(el,w0,h0,mir){
+ const W=cv.width,H=cv.height;if(!w0||!h0)return;
+ const k=Math.max(W/w0,H/h0),w=w0*k,h=h0*k;
+ cx.save();if(mir){cx.translate(W,0);cx.scale(-1,1)}cx.drawImage(el,(W-w)/2,(H-h)/2,w,h);cx.restore();
+}
+function txt(el,col,font){
+ const r=el.getBoundingClientRect(),cs=getComputedStyle(el),k=cv.width/innerWidth;
+ cx.fillStyle=col||cs.color;cx.font=(font||(cs.fontWeight+' '+parseFloat(cs.fontSize)*k+'px Figtree,sans-serif'));
+ cx.textBaseline='middle';cx.fillText(el.textContent,r.left*k,(r.top+r.height/2)*k,r.width*k+2);
+}
+function box(el,fill,rad){const r=el.getBoundingClientRect(),k=cv.width/innerWidth;cx.fillStyle=fill;rr(r.left*k,r.top*k,r.width*k,r.height*k,(rad??r.height/2)*k);cx.fill()}
+function avc(el){const r=el.getBoundingClientRect(),k=cv.width/innerWidth,cs=getComputedStyle(el);cx.fillStyle=cs.backgroundColor;cx.beginPath();cx.arc((r.left+r.width/2)*k,(r.top+r.height/2)*k,r.width/2*k,0,7);cx.fill();cx.fillStyle='#fff';cx.font='800 '+parseFloat(cs.fontSize)*k+'px Figtree,sans-serif';cx.textAlign='center';cx.textBaseline='middle';cx.fillText(el.textContent,(r.left+r.width/2)*k,(r.top+r.height/2)*k);cx.textAlign='left'}
+const HP=new Path2D('M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z');
+function wrap(p,k){
+ const r=p.getBoundingClientRect(),cs=getComputedStyle(p),b=p.querySelector('b'),fs=parseFloat(cs.fontSize)*k,lh=fs*1.3;
+ const bg=cs.backgroundColor;if(bg&&bg!=='rgba(0, 0, 0, 0)'){cx.fillStyle=bg;rr(r.left*k,r.top*k,r.width*k,r.height*k,Math.min(r.height/2,12)*k);cx.fill()}
+ const pl=parseFloat(cs.paddingLeft)*k,pt=parseFloat(cs.paddingTop)*k,maxW=r.width*k-pl*2+1;
+ let x=r.left*k+pl,y=r.top*k+pt+lh/2,x0=x;
+ cx.textBaseline='middle';cx.shadowColor='rgba(0,0,0,.7)';cx.shadowBlur=3*k;
+ const bf='600 '+fs*.93+'px Figtree,sans-serif',tf='400 '+fs+'px Figtree,sans-serif';
+ cx.font=bf;cx.fillStyle='rgba(255,255,255,.78)';cx.fillText(b.textContent,x,y);x+=cx.measureText(b.textContent).width+6*k;
+ cx.font=tf;cx.fillStyle='#fff';
+ const t=p.textContent.slice(b.textContent.length);
+ for(const w of t.split(' ')){const ww=cx.measureText(w+' ').width;if(x+ww>x0+maxW&&x>x0){x=x0;y+=lh}cx.fillText(w,x,y);x+=ww}
+ cx.shadowBlur=0;
+}
+function frame(){
+ const W=cv.width,H=cv.height,k=W/innerWidth;
+ cx.fillStyle='#111';cx.fillRect(0,0,W,H);
+ if(v.style.display!=='none'&&v.videoWidth)cover(v,v.videoWidth,v.videoHeight,v.classList.contains('mir'));
+ else if(im.style.display==='block'&&im.naturalWidth)cover(im,im.naturalWidth,im.naturalHeight,false);
+ else{const g=cx.createRadialGradient(W/2,H*.35,0,W/2,H*.35,H*.7);g.addColorStop(0,'#3a2a4a');g.addColorStop(1,'#120d18');cx.fillStyle=g;cx.fillRect(0,0,W,H)}
+ let g=cx.createLinearGradient(0,0,0,H);g.addColorStop(0,'rgba(0,0,0,.6)');g.addColorStop(.2,'rgba(0,0,0,0)');g.addColorStop(.48,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.73)');cx.fillStyle=g;cx.fillRect(0,0,W,H);
+ const who=$('.who');box(who,'rgba(0,0,0,.4)');avc($('#meav'));txt($('#me'));txt(who.querySelector('span'),'rgba(255,255,255,.85)');
+ box($('#clock'),'#ff2d55',6);txt($('#clock'),'#fff','800 '+12*k+'px Figtree,sans-serif');
+ const pill=$('.pill');box(pill,'rgba(0,0,0,.4)');txt($('#views'),'#fff','800 '+13*k+'px Figtree,sans-serif');
+ const pr=pill.querySelector('svg').getBoundingClientRect();cx.fillStyle='#fff';cx.beginPath();cx.arc((pr.left+pr.width/2)*k,(pr.top+pr.height/2)*k,3.5*k,0,7);cx.fill();
+ if(gb.classList.contains('show')){const r=gb.getBoundingClientRect();const gg=cx.createLinearGradient(r.left*k,0,r.right*k,0);gg.addColorStop(0,'#ff2d55');gg.addColorStop(1,'#ff8a3d');box(gb,gg);avc($('#gav'));txt($('#gu'));txt($('#gg'))}
+ const fr=feed.getBoundingClientRect();
+ cx.save();cx.beginPath();cx.rect(0,fr.top*k,W,fr.height*k);cx.clip();
+ for(const c of feed.children){const r=c.getBoundingClientRect();if(r.bottom<fr.top)continue;avc(c.querySelector('.av'));wrap(c.querySelector('p'),k)}
+ cx.restore();
+ for(const el of $('#side').querySelectorAll('.ic')){if(el.id==='recb')continue;box(el,'rgba(0,0,0,.4)')}
+ const lr=$('#like').getBoundingClientRect();cx.save();cx.translate((lr.left+11)*k,(lr.top+11)*k);cx.scale(26/24*k,26/24*k);cx.fillStyle='#ff2d55';cx.fill(HP);cx.restore();
+ for(const id of ['likes','shares'])txt($('#'+id),'#fff','700 '+12*k+'px Figtree,sans-serif');
+ for(const h of hearts.children){const r=h.getBoundingClientRect(),o=+getComputedStyle(h).opacity;if(!o)continue;cx.save();cx.globalAlpha=o;cx.translate(r.left*k,r.top*k);cx.scale(r.width/24*k,r.height/24*k);cx.fillStyle=h.style.color;cx.fill(HP);cx.restore()}
+ const br=$('#say').getBoundingClientRect();cx.fillStyle='rgba(255,255,255,.17)';rr(br.left*k,br.top*k,br.width*k,br.height*k,br.height/2*k);cx.fill();cx.fillStyle='rgba(255,255,255,.72)';cx.font='400 '+16*k+'px Figtree,sans-serif';cx.fillText('Si noe …',(br.left+16)*k,(br.top+br.height/2)*k);
+ raf=requestAnimationFrame(frame);
+}
+async function startRec(){
+ if(!window.MediaRecorder||!cv.captureStream){alert0('Opptak støttes ikke i denne nettleseren. Bruk skjermopptak.');return}
+ const W=720;cv.width=W;cv.height=Math.round(W*innerHeight/innerWidth/2)*2;
+ frame();
+ const out=cv.captureStream(30);
+ let aud=[];
+ if(v.src&&!stream){try{const s2=(v.captureStream||v.mozCaptureStream).call(v);aud=s2.getAudioTracks();v.muted=false}catch(e){}}
+ if(!aud.length){try{mic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});aud=mic.getAudioTracks()}catch(e){alert0('Fikk ikke tilgang til mikrofonen – opptaket blir uten lyd.')}}
+ aud.forEach(t=>out.addTrack(t));
+ const types=['video/mp4;codecs=avc1,mp4a','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'];
+ const mt=types.find(t=>MediaRecorder.isTypeSupported(t))||'';
+ chunks=[];rec=new MediaRecorder(out,mt?{mimeType:mt,videoBitsPerSecond:5e6}:{});
+ rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);
+ rec.onstop=()=>{cancelAnimationFrame(raf);if(mic){mic.getTracks().forEach(t=>t.stop());mic=null}blob=new Blob(chunks,{type:rec.mimeType||'video/webm'});$('#saved').classList.add('on')};
+ rec.start(1000);$('#recb').classList.add('on');recT0=Date.now();
+ recIv=setInterval(()=>{const s=Math.floor((Date.now()-recT0)/1000);$('#rect').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0')},500);
+}
+function stopRec(){if(rec&&rec.state!=='inactive')rec.stop();clearInterval(recIv);$('#recb').classList.remove('on');$('#rect').textContent='Opptak'}
+function alert0(t){add('system',t,'mine')}
+const ext=()=>blob&&blob.type.includes('mp4')?'mp4':'webm';
+$('#recb').addEventListener('click',()=>rec&&rec.state==='recording'?stopRec():startRec());
+$('#dl').addEventListener('click',()=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='livestream.'+ext();document.body.append(a);a.click();a.remove()});
+$('#sh').addEventListener('click',async()=>{const f=new File([blob],'livestream.'+ext(),{type:blob.type});try{if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f]});else $('#dl').click()}catch(e){}});
+$('#cl').addEventListener('click',()=>$('#saved').classList.remove('on'));
+
 $('#like').addEventListener('click',()=>{for(let i=0;i<5;i++)setTimeout(heart,i*70);likes+=5;$('#likes').textContent=fmt(likes)});
 $('#gbtn').addEventListener('click',()=>showGift());
 $('#share').addEventListener('click',()=>{const s=$('#shares');s.textContent=(parseFloat(s.textContent.replace(',','.'))+.1).toFixed(1).replace('.',',')+'k'});
