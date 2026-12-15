@@ -154,7 +154,7 @@ function comment(){
  if(!on)return;
  const r=Math.random();
  if(r<.13)add(user(),'ble med','join');else add(user(),P(lines()));
- tC=setTimeout(comment,Math.random()<.2?R(60,180):R(180,700));
+ tC=setTimeout(comment,Math.random()<.15?R(500,1000):R(1100,2800));
 }
 function tick(){
  views+=R(-280,400);
@@ -314,11 +314,36 @@ sg.addEventListener('click',e=>{
  if(v.muted&&v.src&&!stream)v.muted=false;
  for(let i=0;i<3;i++)setTimeout(heart,i*80);
 });
+function answer(t){
+ const q=t.toLowerCase(),M=me,has=(...w)=>w.some(x=>q.includes(x));
+ let pool;
+ if(has('hei','hallo','heia','hey','god kveld','god morgen'))pool=['HEI!!',`hei ${M}!!`,'hallo 👋','heii fra Bergen','hei hei','HEII 😍','god kveld!','yo'];
+ else if(has('takk'))pool=['bare hyggelig ❤️','❤️❤️','vi elsker deg','takk selv!','alltid 🙏'];
+ else if(has('følg','like','abonner','del '))pool=['fulgt! ✅','følger nå','liker!!','delte med alle vennene mine','allerede fulgt 😎','done ✅'];
+ else if(has('hvor'))pool=['Oslo!','Bergen 🌧️','Trondheim','Stavanger!!','hjemme i senga 😂','Tromsø','på bussen 😂','Sverige 🇸🇪','Spania ☀️','Drammen'];
+ else if(has('hvem'))pool=['meg!!','du 😂','mamma','alle sammen','ingen 😭','kompisen min','DEG'];
+ else if(has('hvordan','hvordan går','går det'))pool=['bra!!','helt fint takk','sliten 😭','super!','bedre nå som du er live','ganske bra','elendig 😂'];
+ else if(has('hva '))pool=['pizza 🍕','ingenting 😂','ser på deg selvfølgelig','skolearbeid','jobber','spiser taco','gamer','prøver å sove'];
+ else if(has('når'))pool=['nå!!','i morgen','aldri 😂','i helgen','snart','hver dag plz'];
+ else if(has('hvorfor'))pool=['fordi 😂','godt spørsmål','ingen vet','vet ikke 😭','sånn er det bare'];
+ else if(t.includes('?'))pool=['JA!!','ja','nei 😂','selvfølgelig','100%','kanskje?','hmm nei','helt klart ja','nei aldri','JAAA',`ja ${M}!!`,'vet ikke 😂'];
+ else pool=['😂😂','enig!','haha ja','SAMME','true','LOL','dette 👆','facts','❤️','nei stopp 😂','W','så sant','haha'];
+ const words=t.split(/\s+/).filter(w=>w.length>3);
+ const extra=words.length&&Math.random()<.25?[`"${P(words)}" 😂😂`,`hahaha ${P(words)}`]:[];
+ return P(pool.concat(extra));
+}
+function respond(t){
+ const n=R(3,7);
+ for(let k=0;k<n;k++)setTimeout(()=>{if(!on)return;const a=answer(t);add(user(),Math.random()<.3?`@${me} ${a}`:a)},R(700,5000));
+}
 $('#bar').addEventListener('submit',e=>{
  e.preventDefault();const i=$('#say'),t=i.value.trim();if(!t)return;
- add(me,t,'mine');i.value='';i.blur();
- for(let k=0;k<R(2,4);k++)setTimeout(()=>on&&add(user(),P(replies)),R(500,2500));
+ add(me,t,'mine');i.value='';i.blur();respond(t);
 });
+// stemme: seerne svarer på det du sier
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let sr=null,srOn=false;
+if(SR){const b=document.createElement('button');b.type='button';b.className='ic';b.id='mic';b.setAttribute('aria-label','Seerne lytter');b.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';$('#bar').append(b);
+ b.addEventListener('click',()=>{srOn=!srOn;b.style.background=srOn?'#ff2d55':'';if(srOn){sr=new SR();sr.lang='nb-NO';sr.continuous=true;sr.interimResults=false;sr.onresult=e=>{const r=e.results[e.results.length-1];if(r.isFinal){const t=r[0].transcript.trim();if(t)respond(t)}};sr.onend=()=>{if(srOn)try{sr.start()}catch(e){}};sr.onerror=e=>{if(e.error==='not-allowed'){srOn=false;b.style.background=''}};try{sr.start()}catch(e){}}else if(sr){sr.onend=null;sr.stop()}});}
 }
 </script>
 </body>
