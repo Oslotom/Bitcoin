@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <title>Falsk livestream</title>
 <meta name="robots" content="noindex">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#000000">
 <meta name="claude:search" content="A phone page that shows your camera or a clip you record as if you were live streaming to about 100,000 viewers. A stream of comments, joins, gifts and floating hearts runs over the video, with a red LIVE badge, a timer and a ticking viewer count. Like a prank live-stream overlay or a fake streaming app, in Norwegian.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
@@ -102,6 +106,7 @@ button,input{font:inherit;color:inherit}
   <div class="sp"></div>
   <div class="live" id="clock">LIVE 00:00</div>
   <div class="pill"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M12 5C6.5 5 2.7 9.3 1.5 12c1.2 2.7 5 7 10.5 7s9.3-4.3 10.5-7C21.3 9.3 17.5 5 12 5zm0 11a4 4 0 1 1 0-8 4 4 0 0 1 0 8z"/></svg><span id="views">100,0k</span></div>
+  <button class="ic" id="fs" aria-label="Fullskjerm"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
   <button class="ic" id="end" aria-label="Avslutt"><svg width="18" height="18" viewBox="0 0 24 24"><path stroke="#fff" stroke-width="2.6" stroke-linecap="round" d="M5 5l14 14M19 5L5 19"/></svg></button>
  </div>
  <div id="gift"><div class="av" id="gav">A</div><div><b id="gu">bruker</b><span id="gg">sendte en rakett</span></div></div>
@@ -187,9 +192,13 @@ function stop(){
  feed.innerHTML='';hearts.innerHTML='';gb.classList.remove('show');
  sg.classList.remove('on','demo');st.style.display='';
 }
+function fsOn(){const d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen;if(f&&!document.fullscreenElement&&!document.webkitFullscreenElement){try{const r=f.call(d,{navigationUI:'hide'});r&&r.catch&&r.catch(()=>{})}catch(e){}}}
+function fsOff(){const x=document.exitFullscreen||document.webkitExitFullscreen;if(x&&(document.fullscreenElement||document.webkitFullscreenElement)){try{const r=x.call(document);r&&r.catch&&r.catch(()=>{})}catch(e){}}}
+if(!(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen))$('#fs').style.display='none';
+$('#fs').addEventListener('click',()=>{(document.fullscreenElement||document.webkitFullscreenElement)?fsOff():fsOn()});
 function show(k){v.style.display=k==='v'?'block':'none';im.style.display=k==='i'?'block':'none'}
 async function cam(){
- msg.textContent='';
+ msg.textContent='';fsOn();
  try{
   stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:false});
   show('v');v.removeAttribute('src');v.srcObject=stream;v.muted=true;v.classList.add('mir');
@@ -198,6 +207,7 @@ async function cam(){
   msg.textContent='Live-kamera er blokkert her. Bruk «Ta opp video» i stedet – klippet spilles av med livestreamen over.';
  }
 }
+
 function file(e){
  const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
  if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(f);
@@ -208,8 +218,8 @@ function file(e){
 $('#cam').addEventListener('click',cam);
 $('#rec').addEventListener('change',file);
 $('#lib').addEventListener('change',file);
-$('#demo').addEventListener('click',()=>{show('');sg.classList.add('demo');go()});
-$('#end').addEventListener('click',stop);
+$('#demo').addEventListener('click',()=>{fsOn();show('');sg.classList.add('demo');go()});
+$('#end').addEventListener('click',()=>{fsOff();stop()});
 $('#like').addEventListener('click',()=>{for(let i=0;i<5;i++)setTimeout(heart,i*70);likes+=5;$('#likes').textContent=fmt(likes)});
 $('#gbtn').addEventListener('click',()=>showGift());
 $('#share').addEventListener('click',()=>{const s=$('#shares');s.textContent=(parseFloat(s.textContent.replace(',','.'))+.1).toFixed(1).replace('.',',')+'k'});
