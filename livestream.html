@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>Falsk livestream</title>
+<meta name="claude:search" content="A phone page that shows your camera or a clip you record as if you were live streaming to about 100,000 viewers. A stream of comments, joins, gifts and floating hearts runs over the video, with a red LIVE badge, a timer and a ticking viewer count. Like a prank live-stream overlay or a fake streaming app, in Norwegian.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--red:#ff2d55;--glass:rgba(0,0,0,.4)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;background:#000;color:#fff;font:16px/1.35 Figtree,system-ui,-apple-system,sans-serif;overflow:hidden}
+button,input{font:inherit;color:inherit}
+.av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:15px;flex:none;color:#fff}
+.vh{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#start{position:fixed;inset:0;display:grid;place-items:center;overflow:auto;padding:max(24px,env(safe-area-inset-top)) 20px max(24px,env(safe-area-inset-bottom));background:radial-gradient(130% 75% at 50% 0%,#7a1234 0%,#22060f 55%,#000 100%)}
+.box{width:100%;max-width:380px;display:grid;gap:12px}
+.logo{display:flex;align-items:center;gap:12px;font-weight:800;font-size:44px;line-height:1.05}
+.dot{width:16px;height:16px;border-radius:50%;background:var(--red);box-shadow:0 0 0 7px rgba(255,45,85,.25)}
+.box p{margin:0 0 8px;color:#f1cdd8;font-size:17px}
+.box label.l{font-size:14px;color:#f1cdd8}
+#name{width:100%;height:48px;border-radius:12px;border:1px solid #ffffff33;background:#ffffff14;padding:0 14px;font-size:16px}
+.btn{display:flex;align-items:center;justify-content:center;height:52px;border-radius:14px;border:0;background:var(--red);font-weight:800;font-size:17px;cursor:pointer;width:100%}
+.btn.alt{background:#ffffff1f;font-weight:600}
+.btn.txt{background:none;height:44px;font-weight:600;color:#f1cdd8;text-decoration:underline}
+.btn:focus-visible,#name:focus-visible,.ic:focus-visible,#say:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#msg{font-size:14px;color:#ffd166}
+#msg:empty{display:none}
+.note{color:#b98a99;font-size:13px;margin-top:4px}
+</style>
+<section id="start">
+ <div class="box">
+  <div class="logo"><span class="dot"></span>Live</div>
+  <p>Se ut som du streamer til 100 000 seere.</p>
+  <label class="l" for="name">Brukernavn</label>
+  <input id="name" value="tom" autocomplete="off" autocapitalize="off" maxlength="24">
+  <label class="btn" for="rec">Ta opp video</label>
+  <input class="vh" type="file" id="rec" accept="video/*" capture="user">
+  <button class="btn alt" id="cam">Live-kamera</button>
+  <div id="msg"></div>
+  <label class="btn alt" for="lib">Velg fra galleri</label>
+  <input class="vh" type="file" id="lib" accept="video/*,image/*">
+  <button class="btn txt" id="demo">Prøv uten kamera</button>
+  <div class="note">Seere, kommentarer og gaver er falske. Bruk skjermopptak for å lagre.</div>
+ </div>
+</section>
+
+<style>
+#stage{position:fixed;inset:0;display:none;background:#111;overflow:hidden;user-select:none;-webkit-user-select:none}
+#stage.on{display:block}
+#stage.demo{background:radial-gradient(90% 60% at 50% 35%,#3a2a4a,#120d18 70%)}
+#v,#img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#v.mir{transform:scaleX(-1)}
+#img{display:none}
+.shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(#0009,#0000 20%,#0000 48%,#000b)}
+#top{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;gap:6px;padding:calc(env(safe-area-inset-top) + 10px) 10px 0}
+.who{display:flex;align-items:center;gap:8px;background:var(--glass);border-radius:999px;padding:4px 12px 4px 4px;min-width:0}
+.who div{min-width:0}
+.who b{display:block;font-size:14px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.who span{display:block;font-size:12px;opacity:.85;white-space:nowrap}
+.sp{flex:1}
+.live{background:var(--red);font-weight:800;font-size:12px;padding:5px 7px;border-radius:6px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.pill{display:flex;align-items:center;gap:4px;background:var(--glass);border-radius:999px;padding:5px 9px;font-weight:800;font-size:13px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ic{width:40px;height:40px;border-radius:50%;border:0;background:var(--glass);display:grid;place-items:center;cursor:pointer;flex:none;padding:0}
+#gift{position:absolute;left:10px;top:calc(env(safe-area-inset-top) + 64px);display:flex;align-items:center;gap:8px;max-width:80%;background:linear-gradient(90deg,#ff2d55,#ff8a3d);border-radius:999px;padding:4px 16px 4px 4px;font-size:14px;transform:translateX(-130%);transition:transform .35s}
+#gift.show{transform:none}
+#gift b{display:block;font-size:14px}
+#gift span{display:block;font-size:12.5px}
+#feed{position:absolute;left:0;right:72px;bottom:calc(env(safe-area-inset-bottom) + 66px);height:40%;overflow:hidden;padding:0 12px;display:flex;flex-direction:column;justify-content:flex-end;gap:7px;pointer-events:none}
+.c{display:flex;gap:8px;align-items:flex-start;animation:in .22s ease-out}
+.c .av{width:28px;height:28px;font-size:12px}
+.c p{margin:3px 0 0;font-size:14.5px;line-height:1.3;text-shadow:0 1px 3px #000c;overflow-wrap:anywhere}
+.c p b{font-weight:600;opacity:.78;margin-right:6px;font-size:13.5px}
+.c.join p{opacity:.8;font-size:13.5px}
+.c.gift p{background:#ff2d55d0;padding:3px 10px;border-radius:999px;text-shadow:none}
+.c.mine p{background:#ffffff2e;padding:3px 10px;border-radius:12px}
+@keyframes in{from{transform:translateY(12px);opacity:0}}
+#side{position:absolute;right:10px;bottom:calc(env(safe-area-inset-bottom) + 76px);display:grid;gap:12px;justify-items:center;text-align:center}
+#side .ic{width:48px;height:48px}
+#side small{display:block;font-size:12px;font-weight:700;margin-top:3px;text-shadow:0 1px 3px #000c}
+#hearts{position:absolute;right:14px;bottom:calc(env(safe-area-inset-bottom) + 250px);width:56px;height:1px;pointer-events:none}
+.h{position:absolute;bottom:0;left:13px;width:30px;height:30px;animation:up 2.6s ease-out forwards}
+@keyframes up{0%{transform:translate(0,0) scale(.3);opacity:0}12%{transform:translate(0,-24px) scale(1);opacity:1}100%{transform:translate(var(--x),-300px) scale(.9);opacity:0}}
+#bar{position:absolute;left:0;right:0;bottom:0;display:flex;gap:8px;padding:8px 12px calc(env(safe-area-inset-bottom) + 10px)}
+#say{flex:1;height:44px;border-radius:999px;border:0;background:#ffffff2b;padding:0 16px;font-size:16px}
+#say::placeholder{color:#ffffffb8}
+</style>
+<section id="stage">
+ <video id="v" playsinline webkit-playsinline muted autoplay></video>
+ <img id="img" alt="">
+ <div class="shade"></div>
+ <div id="top">
+  <div class="who"><div class="av" id="meav" style="background:#ff2d55">T</div><div><b id="me">tom</b><span>1,3 mill. følgere</span></div></div>
+  <div class="sp"></div>
+  <div class="live" id="clock">LIVE 00:00</div>
+  <div class="pill"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M12 5C6.5 5 2.7 9.3 1.5 12c1.2 2.7 5 7 10.5 7s9.3-4.3 10.5-7C21.3 9.3 17.5 5 12 5zm0 11a4 4 0 1 1 0-8 4 4 0 0 1 0 8z"/></svg><span id="views">100,0k</span></div>
+  <button class="ic" id="end" aria-label="Avslutt"><svg width="18" height="18" viewBox="0 0 24 24"><path stroke="#fff" stroke-width="2.6" stroke-linecap="round" d="M5 5l14 14M19 5L5 19"/></svg></button>
+ </div>
+ <div id="gift"><div class="av" id="gav">A</div><div><b id="gu">bruker</b><span id="gg">sendte en rakett</span></div></div>
+ <div id="feed" aria-live="off"></div>
+ <div id="hearts"></div>
+ <div id="side">
+  <div><button class="ic" id="like" aria-label="Lik"><svg width="26" height="26" viewBox="0 0 24 24"><path fill="#ff2d55" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></button><small id="likes">0</small></div>
+  <div><button class="ic" id="gbtn" aria-label="Gave"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"><rect x="3" y="9" width="18" height="12" rx="2"/><path d="M3 13h18M12 9v12M12 9c-1.5-4-6-4-6-1.5S10 9 12 9zm0 0c1.5-4 6-4 6-1.5S14 9 12 9z"/></svg></button><small>Gave</small></div>
+  <div><button class="ic" id="share" aria-label="Del"><svg width="24" height="24" viewBox="0 0 24 24"><path fill="#fff" d="M14 4l8 7.5-8 7.5v-4.5c-5.5 0-9 1.8-12 6 1-6 4-11 12-12V4z"/></svg></button><small id="shares">4,1k</small></div>
+ </div>
+ <form id="bar"><input id="say" placeholder="Si noe …" autocomplete="off" enterkeyhint="send" maxlength="120"></form>
+</section>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const st=$('#start'),sg=$('#stage'),v=$('#v'),im=$('#img'),feed=$('#feed'),hearts=$('#hearts'),msg=$('#msg'),gb=$('#gift');
+const R=(a,b)=>Math.floor(a+Math.random()*(b-a+1)),P=a=>a[Math.floor(Math.random()*a.length)];
+const cols=['#ff5a5f','#e8a400','#00a699','#7b61ff','#ff5fa2','#2f8fe0','#22a865','#f97316','#e11d48','#0f9f94','#9b5de5','#c2410c'];
+const first=['emma','nora','sofie','olivia','ella','leah','jakob','noah','emil','lukas','oliver','william','filip','aksel','ingrid','maja','sara','henrik','magnus','jonas','thea','ida','mathias','sander','tobias','kristian','amalie','vilde','eirik','jenny','alex','sam','chris','mia','liam','lucas','ava','zoe','max','leo','hedda','sigurd','mohammed','ali','nina','julie','marius','andrea'];
+const suf=['','_','.','x','_no','.osl','_','xo','.bgo','_real','__','.ae','.ff','_official'];
+const user=()=>P(first)+P(suf)+(Math.random()<.45?R(1,2012):'');
+const gifts=['en rose','et hjerte','en rakett','en krone','en løve','et fyrverkeri','en diamant','en sportsbil'];
+let me='tom';
+const lines=()=>['HAHAHA','hilsen fra Bergen','hei fra Trondheim!!','hilsen fra Stavanger','hei fra Tromsø','first time catching you live!!','GOAT','hvor er du nå?','hvilket kamera bruker du?','LOL','dette er så bra','kan du si hei til meg??','shoutout pls','legend','W stream','W','🔥🔥🔥','❤️❤️❤️','😂😂😂','nei men hæ','helt sykt','så mange som ser på','100K LETS GOOO','love from Sweden 🇸🇪','hilsen fra Danmark','hello from Brazil 🇧🇷','kommer du til Oslo snart?','følger deg fra dag 1','du ser så fresh ut i dag','snu kameraet!','zoom inn','hva spiser du til middag?','skru opp lyden','lagger det for noen andre?','må sove men dette er for bra','klokka er midnatt og jeg er her','pin meg plz','mamma ser også på','har du hund?','hvor er genseren fra?','yesss','ENDELIG live','iconic','jeg grein 😭','sjekk DM','kan du synge?','who else is here from the clip','ok det var morsomt','❤️','💯','👏👏👏','🐐🐐','hva skjer i kveld?','kan du gjøre en Q&A?','du er grunnen til at jeg smiler','bro is famous','this is insane','nei stopp 😂','min favoritt-streamer','hilsen fra Lillestrøm','hilsen fra Drammen','noen her fra Grünerløkka?','den stemmen ❤️','gjør det igjen!!','jeg spammer til du svarer','JA','omg',`HEI ${me.toUpperCase()}`,`${me} for statsminister`,`${me} 🐐`,`@${me} si hei til meg!!`,`elsker deg ${me} ❤️`,`${me} er så morsom`,`${me} du har blitt så stor`,`${me} notice me plz`];
+const replies=['😂😂','enig!','haha ja','SAMME','svarte han meg??','❤️','true','nei 😂','dette 👆','LOL'];
+let on=false,tC,tV,tH,tG,tT,t0,views=100000,likes=0,stream=null,url=null;
+const fmt=n=>n>=1e6?(n/1e6).toFixed(1).replace('.',',')+' mill.':n>=1e4?(n/1000).toFixed(1).replace('.',',')+'k':String(n);
+function av(el,u){el.style.background=P(cols);el.textContent=u[0].toUpperCase()}
+function add(u,t,k){
+ const d=document.createElement('div');d.className='c '+(k||'');
+ const a=document.createElement('div');a.className='av';av(a,u);
+ const p=document.createElement('p'),b=document.createElement('b');b.textContent=u;p.append(b,t);
+ d.append(a,p);feed.append(d);
+ while(feed.children.length>28)feed.firstChild.remove();
+}
+function comment(){
+ if(!on)return;
+ const r=Math.random();
+ if(r<.13)add(user(),'ble med','join');else add(user(),P(lines()));
+ tC=setTimeout(comment,Math.random()<.2?R(60,180):R(180,700));
+}
+function tick(){
+ views+=R(-280,400);
+ if(views>128000)views-=R(1500,3500);
+ if(views<97000)views+=R(800,2000);
+ $('#views').textContent=fmt(views);
+ likes+=R(20,140);$('#likes').textContent=fmt(likes);
+}
+const HEART='<svg viewBox="0 0 24 24" width="30" height="30"><path fill="currentColor" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>';
+function heart(){
+ if(hearts.children.length>40)return;
+ const h=document.createElement('div');h.className='h';
+ h.style.setProperty('--x',R(-50,14)+'px');h.style.color=P(cols);h.innerHTML=HEART;
+ hearts.append(h);setTimeout(()=>h.remove(),2700);
+}
+function showGift(u){
+ u=u||user();const g=P(gifts);
+ $('#gu').textContent=u;$('#gg').textContent='sendte '+g;av($('#gav'),u);
+ gb.classList.add('show');add(u,'sendte '+g,'gift');
+ for(let i=0;i<6;i++)setTimeout(heart,i*90);
+ clearTimeout(gb.t);gb.t=setTimeout(()=>gb.classList.remove('show'),2800);
+}
+function giftLoop(){if(!on)return;showGift();tG=setTimeout(giftLoop,R(5000,12000))}
+function clock(){
+ const s=Math.floor((Date.now()-t0)/1000),m=Math.floor(s/60);
+ $('#clock').textContent='LIVE '+String(m).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+}
+function go(){
+ me=($('#name').value.trim().replace(/^@/,'')||'tom');
+ $('#me').textContent=me;$('#meav').textContent=me[0].toUpperCase();
+ st.style.display='none';sg.classList.add('on');on=true;
+ views=R(98500,101500);likes=R(180000,260000);t0=Date.now()-R(40,200)*1000;
+ for(let i=0;i<10;i++)add(user(),P(lines()));
+ comment();tick();tV=setInterval(tick,800);tH=setInterval(heart,280);tG=setTimeout(giftLoop,2500);clock();tT=setInterval(clock,1000);
+ try{navigator.wakeLock&&navigator.wakeLock.request('screen').catch(()=>{})}catch(e){}
+}
+function stop(){
+ on=false;clearTimeout(tC);clearInterval(tV);clearInterval(tH);clearTimeout(tG);clearInterval(tT);
+ if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}
+ v.pause();v.srcObject=null;v.removeAttribute('src');im.removeAttribute('src');
+ if(url){URL.revokeObjectURL(url);url=null}
+ feed.innerHTML='';hearts.innerHTML='';gb.classList.remove('show');
+ sg.classList.remove('on','demo');st.style.display='';
+}
+function show(k){v.style.display=k==='v'?'block':'none';im.style.display=k==='i'?'block':'none'}
+async function cam(){
+ msg.textContent='';
+ try{
+  stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:false});
+  show('v');v.removeAttribute('src');v.srcObject=stream;v.muted=true;v.classList.add('mir');
+  v.play().catch(()=>{});go();
+ }catch(e){
+  msg.textContent='Live-kamera er blokkert her. Bruk «Ta opp video» i stedet – klippet spilles av med livestreamen over.';
+ }
+}
+function file(e){
+ const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
+ if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(f);
+ if(f.type.startsWith('image/')){show('i');im.src=url}
+ else{show('v');v.srcObject=null;v.classList.remove('mir');v.loop=true;v.muted=false;v.src=url;v.play().catch(()=>{v.muted=true;v.play().catch(()=>{})})}
+ go();
+}
+$('#cam').addEventListener('click',cam);
+$('#rec').addEventListener('change',file);
+$('#lib').addEventListener('change',file);
+$('#demo').addEventListener('click',()=>{show('');sg.classList.add('demo');go()});
+$('#end').addEventListener('click',stop);
+$('#like').addEventListener('click',()=>{for(let i=0;i<5;i++)setTimeout(heart,i*70);likes+=5;$('#likes').textContent=fmt(likes)});
+$('#gbtn').addEventListener('click',()=>showGift());
+$('#share').addEventListener('click',()=>{const s=$('#shares');s.textContent=(parseFloat(s.textContent.replace(',','.'))+.1).toFixed(1).replace('.',',')+'k'});
+sg.addEventListener('click',e=>{
+ if(e.target.closest('button,input,form'))return;
+ if(v.src&&v.paused)v.play().catch(()=>{});
+ if(v.muted&&v.src&&!stream)v.muted=false;
+ for(let i=0;i<3;i++)setTimeout(heart,i*80);
+});
+$('#bar').addEventListener('submit',e=>{
+ e.preventDefault();const i=$('#say'),t=i.value.trim();if(!t)return;
+ add(me,t,'mine');i.value='';i.blur();
+ for(let k=0;k<R(2,4);k++)setTimeout(()=>on&&add(user(),P(replies)),R(500,2500));
+});
+}
+</script>
+</body>
+</html>
